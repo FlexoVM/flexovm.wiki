@@ -2,7 +2,7 @@
 
 ### Prerequisites
 
-In order to get the source code and build RoboVM you will need the following tools:
+In order to get the source code and build FlexoVM you will need the following tools:
 
 * [Git](http://git-scm.com)
 * [CMake](http://www.cmake.org) 2.8.8 or newer
@@ -47,6 +47,12 @@ $ wget http://us.archive.ubuntu.com/ubuntu/pool/main/c/cmake/cmake-data_2.8.9-0u
 $ sudo dpkg -i cmake*.deb
 ```
 
+### Building soot
+The compiler uses soot as dependency, so you should build and install it first. After cloning https://github.com/FlexoVM/soot do:
+```bash
+$ mvn clean install
+```
+
 ### Building the vm core libraries
 
 The code of the vm core libraries is in the `vm/` folder in the repository. To start a build run 
@@ -58,7 +64,7 @@ By default this script will build both debug and release builds for all architec
 $ vm/build.sh --help
 ```
 
-The build script installs the static library files produced by the build to `vm/target/binaries/`. If you've made a change to the vm code that you want to use in a RoboVM distribution the libraries you've built have to be copied to `vm/binaries/`. Run
+The build script installs the static library files produced by the build to `vm/target/binaries/`. If you've made a change to the vm code that you want to use in a FlexoVM distribution the libraries you've built have to be copied to `vm/binaries/`. Run
 ```bash
 $ vm/copy-binaries.sh
 ```
@@ -66,7 +72,7 @@ to `rsync` the files in `vm/target/binaries/` with `vm/binaries/`. Only the rele
 
 ### Building the other components
 
-The rest of RoboVM is built using Maven. In the root of the checked out repository:
+The rest of FlexoVM is built using Maven. In the root of the checked out repository:
 ```bash
 $ mvn clean install
 ```
@@ -87,30 +93,30 @@ make sure you do not have an iOS device connected that has **not** been provisio
 
 ## Building a distribution
 
-First build and install the artifacts from the core Git repository into your local Maven repository. Then clone the `robovm-dist` repository (must be in the same folder as the `robovm` folder from the core repo) and run `mvn clean install`. You will then have a distribution `tar.gz` in `package/target/`.
+First build and install the artifacts from the core Git repository into your local Maven repository. Then clone the `flexovm-dist` repository (must be in the same folder as the `flexovm` folder from the core repo) and run `mvn clean package`. You will then have a distribution `tar.gz` in `package/target/`.
 
 ## Source code layout
 
-TBW
+See [[Code analysis]] for some insight about the source code layout.
 
-## The ROBOVM_DEV_ROOT environment variable
+## The FLEXOVM_DEV_ROOT environment variable
 
-When developing RoboVM it is convenient to be able to run the compiler and link against the vm core libraries and runtime classes without creating a distribution package first. The `bin/robovm` script and the compiler code look for the `$ROBOVM_DEV_ROOT` environment variable when determining how to launch the compiler and what to link against. 
+When developing FlexoVM it is convenient to be able to run the compiler and link against the vm core libraries and runtime classes without creating a distribution package first. The `bin/flexovm` script and the compiler code look for the `$FLEXOVM_DEV_ROOT` environment variable when determining how to launch the compiler and what to link against. 
 
-If `$ROBOVM_DEV_ROOT` is set `bin/robovm` will use the compiler matching `$ROBOVM_DEV_ROOT/compiler/target/robovm-compiler-*.jar` and the compiler will link against the vm core libraries in `vm/target/binaries/` and use the runtime classes in `$ROBOVM_DEV_ROOT/rt/target/robovm-rt-<version>.jar`.
+If `$FLEXOVM_DEV_ROOT` is set `bin/flexovm` will use the compiler matching `$FLEXOVM_DEV_ROOT/compiler/target/flexovm-compiler-*.jar` and the compiler will link against the vm core libraries in `vm/target/binaries/` and use the runtime classes in `$FLEXOVM_DEV_ROOT/rt/target/flexovm-rt-<version>.jar`.
 
 ## Debugging the vm core libraries
 
 If you're hacking on the vm code it is often necessary to debug that code. First you have to build debug versions of the vm core libraries as described above. You can then build and debug an executable linked against the debug version of the libraries using:
 ```bash
-$ export ROBOVM_DEV_ROOT=/path/to/checked/out/repository 
-$ $ROBOVM_DEV_ROOT/robovm -cp ... -verbose -use-debug-libs -d /tmp/foo org.my.main.Class
+$ export FLEXOVM_DEV_ROOT=/path/to/checked/out/repository 
+$ $FLEXOVM_DEV_ROOT/bin/flexovm -cp ... -verbose -use-debug-libs -d /tmp/foo org.my.main.Class
 $ gdb /tmp/foo/org.my.main.Class
 ```
 
-## Controlling a RoboVM executable
+## Controlling a FlexoVM executable
 
-An executable produced with RoboVM can be controlled from the command line using a few special command line options. All options start with `-rvm:`. These options have to be specified before any non `-rvm:` option on the command line and will not be visible to the Java program.
+An executable produced with FlexoVM can be controlled from the command line using a few special command line options. All options start with `-rvm:`. These options have to be specified before any non `-rvm:` option on the command line and will not be visible to the Java program.
 
 * `-rvm:log=silent|fatal|error|warn|info|debug|trace`  
   Enables log messages from the vm core code. If not specified the default logging level is `error`.
